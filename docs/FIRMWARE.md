@@ -6,7 +6,7 @@ The highlights. The full working notes are in [research-log.md](research-log.md)
 
 | | |
 |---|---|
-| MCU | Westberry **WB32FQ95** (Cortex-M3, 72 MHz: 12 MHz crystal × 12 ÷ 2). Linked as 128 KiB flash / 28 KiB RAM |
+| MCU | Westberry **WB32FQ95** (Cortex-M3, 72 MHz: 12 MHz crystal × 12 ÷ 2). The ROM bootloader (v0.4, chip ID `0x3A50E980`) reports 256 KiB flash / 36 KiB RAM. The firmware is linked as 128 KiB / 28 KiB |
 | Bootloader | **Mask ROM** at `0x1FFFE000`. Flash writes can't touch it, so the board can't be bricked by a bad image as long as you can still get into DFU |
 | USB | `388d:0027`, full speed, all interrupt endpoints `bInterval = 1` (1 ms polling) |
 | Matrix | 6 rows × 18 columns, QMK `col2row`, each row stored as a `uint32_t` |

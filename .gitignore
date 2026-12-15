@@ -1,5 +1,8 @@
 # Vendor firmware (dumps and anything built from them) stays local
 firmware/**/*.bin
+*.bin
+*.hex
+*.dis
 readback.bin
 *.elf
 # Local history: old stage scripts, images and results

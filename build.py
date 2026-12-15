@@ -36,7 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PATCH_DIR = HERE / "patch"
-DEFAULT_STOCK = HERE / "firmware" / "stock" / "flow2_stock_64k.bin"
+DEFAULT_STOCK = HERE / "firmware" / "stock" / "flow2_full.bin"
 OUT_DIR = HERE / "firmware" / "builds"
 
 STOCK_64K_SHA256 = "3075b0fa60066ea0000c27b828c2796d2cba8600e3efd90039ab4c50c81e39e9"

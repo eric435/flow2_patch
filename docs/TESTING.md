@@ -23,11 +23,11 @@ Open it in a Chromium browser. It needs no permissions and records key events wi
 
 ## In the emulator
 
-Needs Unicorn: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`.
+Needs Unicorn: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`. The tools use the addresses of the known firmware only. For another firmware, see [PORTING.md](PORTING.md) section 7.
 
 ```bash
-.venv/bin/python tools/emulate_debounce.py firmware/stock/flow2_stock_64k.bin firmware/builds/flow2_patched_r5_l5_d2160.bin
-.venv/bin/python tools/emulate_keypipeline.py firmware/stock/flow2_stock_64k.bin firmware/builds/flow2_patched_r5_l5_d2160.bin
+.venv/bin/python tools/emulate_debounce.py firmware/stock/flow2_full.bin firmware/builds/flow2_patched_r5_l5_d2160.bin
+.venv/bin/python tools/emulate_keypipeline.py firmware/stock/flow2_full.bin firmware/builds/flow2_patched_r5_l5_d2160.bin
 .venv/bin/python tools/audit_memory.py firmware/builds/flow2_patched_r5_l5_d2160.bin
 ```
 
