@@ -1,0 +1,9 @@
+# Vendor firmware (dumps and anything built from them) stays local
+firmware/**/*.bin
+readback.bin
+*.elf
+# Local history: old stage scripts, images and results
+archive/
+__pycache__/
+.venv/
+.DS_Store

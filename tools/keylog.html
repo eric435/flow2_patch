@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Key timing logger</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fafafa; --fg:#1a1a1a; --mute:#6b6b6b; --line:#ddd; --bad:#c0392b; --ok:#2e7d32; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161616; --fg:#eaeaea; --mute:#9a9a9a; --line:#333; --bad:#ff6b5b; --ok:#6fcf73; --card:#1f1f1f; } }
+  body { font: 14px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); margin:0; padding:24px; max-width:1000px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  p.hint { color:var(--mute); margin:0 0 16px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  input[type=text] { font:inherit; padding:4px 8px; width:120px; }
+  button { font:inherit; padding:4px 12px; cursor:pointer; }
+  #pad { border:2px dashed var(--line); border-radius:10px; padding:22px; text-align:center; color:var(--mute); outline:none; margin-bottom:16px; background:var(--card); }
+  #pad:focus { border-color:var(--ok); color:var(--fg); }
+  table { border-collapse:collapse; margin-bottom:18px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 12px; text-align:right; font-variant-numeric:tabular-nums; }
+  th:first-child, td:first-child { text-align:left; }
+  .bad { color:var(--bad); font-weight:600; }
+  .ok { color:var(--ok); }
+  #attempts { font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .att { border-bottom:1px solid var(--line); padding:3px 0; }
+  .att.flag { background: color-mix(in srgb, var(--bad) 10%, transparent); }
+  .ev.x { color:var(--bad); font-weight:700; }
+  .note { color:var(--bad); }
+  h2 { font-size:15px; margin:18px 0 6px; }
+</style>
+</head>
+<body>
+<h1>Key timing logger</h1>
+<p class="hint">Click the box, then press your key pair together, release both, and wait a moment before the next try. Each try is grouped into one <b>attempt</b>; it ends after all keys have been up for <span id="quietLbl"></span> ms. Any key pressed down more than once in one attempt is flagged, with the gap it was “released” for and what the other key was doing at that moment.</p>
+
+<div class="bar">
+  <label>Label <input type="text" id="label" value="2c" title="Which firmware, e.g. stock or 2b"></label>
+  <button id="reset">Reset</button>
+  <button id="export">Export JSON</button>
+  <span id="status" class="hint"></span>
+</div>
+
+<h2>Typing lag test</h2>
+<p class="hint">Type normally in this box for a minute or two, using real sentences. Every key press is timed three ways. <b>Arrival</b> is the OS timestamp of the key event, so gaps between arrivals show whether the keyboard → USB → macOS path delivers presses in bunches. <b>Handler</b> is how long the event waited before this page got it, which is the Mac/browser side. <b>Frame</b> is when the next frame started after it, which is the screen side. A key arriving less than <span id="bunchLbl"></span> ms after the previous one is counted as <b>bunched</b>. Human typing almost never does that except in tight rolls, so a held-back buffer draining shows up as a spike there.</p>
+<textarea id="lagpad" rows="4" style="width:100%;font:inherit;box-sizing:border-box" placeholder="Type here…"></textarea>
+<div class="bar" style="margin-top:6px"><button id="lagreset">Reset lag test</button><span id="lagstatus" class="hint"></span></div>
+<table id="lagstats"><tbody></tbody></table>
+<table id="laghist"><thead><tr><th>Gap to previous key press</th><th>Count</th><th>Share</th></tr></thead><tbody></tbody></table>
+<div id="lagbursts" style="font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace"></div>
+
+<h2>Key pair test</h2>
+<div id="pad" tabindex="0">Click here to start capturing (keys are swallowed while this box has focus)</div>
+
+<h2>Per key</h2>
+<table id="stats"><thead><tr><th>Key</th><th>Attempts</th><th>Downs</th><th>Extra downs</th><th>Attempts with extra</th><th>Rate</th><th>False-gap ms (min / median / max)</th></tr></thead><tbody></tbody></table>
+
+<h2>Attempts (newest first)</h2>
+<div id="attempts"></div>
+
+<script>
+const QUIET_MS = 120;            // all keys up this long closes an attempt
+document.getElementById('quietLbl').textContent = QUIET_MS;
+
+let events = [];                 // every raw event: {t, type, code, key, repeat, label}
+let attempts = [];               // closed attempts: {t0, evs:[...], label}
+let cur = null;                  // open attempt
+const down = new Set();
+let quietTimer = null;
+
+const pad = document.getElementById('pad');
+const labelEl = document.getElementById('label');
+
+function short(code) { return code.replace(/^Key/, '').replace(/^Digit/, '').replace('ShiftLeft','LShift').replace('ShiftRight','RShift'); }
+
+function onKey(e) {
+  if (e.metaKey && e.type === 'keydown' && e.code !== 'MetaLeft' && e.code !== 'MetaRight') return; // let Cmd shortcuts through
+  e.preventDefault();
+  const ev = { t: e.timeStamp, type: e.type === 'keydown' ? 'down' : 'up', code: e.code, key: e.key, repeat: e.repeat, label: labelEl.value };
+  events.push(ev);
+  if (ev.repeat) return;           // OS auto-repeat: logged, not analysed
+  if (ev.type === 'down') {
+    down.add(ev.code);
+    clearTimeout(quietTimer);
+    if (!cur) cur = { t0: ev.t, evs: [], label: ev.label };
+  } else {
+    down.delete(ev.code);
+  }
+  if (cur) cur.evs.push(ev);
+  if (down.size === 0 && cur) {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(closeAttempt, QUIET_MS);
+  }
+}
+
+function closeAttempt() {
+  if (!cur) return;
+  analyse(cur);
+  attempts.push(cur);
+  cur = null;
+  render();
+}
+
+// Flag every down of a key after its first one within the attempt.
+function analyse(a) {
+  a.extra = [];
+  const firstDown = {}, lastUp = {}, state = {};
+  for (let i = 0; i < a.evs.length; i++) {
+    const ev = a.evs[i];
+    if (ev.type === 'down') {
+      if (firstDown[ev.code] !== undefined) {
+        const up = lastUp[ev.code];
+        // what the other keys did around the false release
+        const others = a.evs.filter(o => o.code !== ev.code && o.t >= up.t - 30 && o.t <= ev.t + 30)
+                            .map(o => `${short(o.code)}${o.type==='down'?'↓':'↑'}${fmt(o.t - up.t)}`);
+        const othersHeld = Object.keys(state).filter(c => c !== ev.code && state[c]).map(short);
+        a.extra.push({ code: ev.code, idx: i, gap: ev.t - up.t, heldAfterFirstDown: up.t - firstDown[ev.code], others, othersHeld });
+        ev.extra = true;
+      } else firstDown[ev.code] = ev.t;
+      state[ev.code] = true;
+    } else {
+      lastUp[ev.code] = ev;
+      state[ev.code] = false;
+    }
+  }
+}
+
+function fmt(ms) { return (ms >= 0 ? '+' : '') + ms.toFixed(1); }
+
+function render() {
+  // per-key stats
+  const st = {};
+  for (const a of attempts) {
+    const seen = {};
+    for (const ev of a.evs) if (ev.type === 'down') seen[ev.code] = (seen[ev.code] || 0) + 1;
+    for (const [c, n] of Object.entries(seen)) {
+      const s = st[c] ||= { attempts:0, downs:0, extra:0, attWith:0, gaps:[] };
+      s.attempts++; s.downs += n; s.extra += n - 1; if (n > 1) s.attWith++;
+    }
+    for (const x of a.extra) st[x.code].gaps.push(x.gap);
+  }
+  const tb = document.querySelector('#stats tbody');
+  tb.innerHTML = '';
+  for (const [c, s] of Object.entries(st).sort((a,b) => b[1].attempts - a[1].attempts)) {
+    const g = s.gaps.slice().sort((a,b)=>a-b);
+    const gs = g.length ? `${g[0].toFixed(1)} / ${g[Math.floor(g.length/2)].toFixed(1)} / ${g[g.length-1].toFixed(1)}` : '–';
+    const rate = (100 * s.attWith / s.attempts).toFixed(0) + '%';
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${short(c)}</td><td>${s.attempts}</td><td>${s.downs}</td><td class="${s.extra?'bad':'ok'}">${s.extra}</td><td>${s.attWith}</td><td class="${s.attWith?'bad':'ok'}">${rate}</td><td>${gs}</td></tr>`);
+  }
+  // attempt list
+  const box = document.getElementById('attempts');
+  box.innerHTML = '';
+  for (let i = attempts.length - 1; i >= 0 && i >= attempts.length - 200; i--) {
+    const a = attempts[i];
+    const line = a.evs.map(ev => `<span class="ev${ev.extra?' x':''}">${short(ev.code)}${ev.type==='down'?'↓':'↑'}${(ev.t - a.t0).toFixed(1)}</span>`).join('  ');
+    const notes = a.extra.map(x => `<div class="note">↳ ${short(x.code)} re-pressed after a ${x.gap.toFixed(1)} ms gap (it had been down ${x.heldAfterFirstDown.toFixed(1)} ms); other keys near the false release: ${x.others.join(' ') || 'none'}${x.othersHeld.length ? '; held: ' + x.othersHeld.join(',') : ''}</div>`).join('');
+    box.insertAdjacentHTML('beforeend', `<div class="att${a.extra.length?' flag':''}"><b>#${i+1}</b> [${a.label}]  ${line}${notes}</div>`);
+  }
+  document.getElementById('status').textContent = `${attempts.length} attempts, ${events.length} raw events`;
+}
+
+pad.addEventListener('keydown', onKey);
+pad.addEventListener('keyup', onKey);
+pad.addEventListener('focus', () => pad.textContent = 'Capturing — press your key pair');
+pad.addEventListener('blur',  () => pad.textContent = 'Click here to start capturing (keys are swallowed while this box has focus)');
+
+document.getElementById('reset').onclick = () => { events = []; attempts = []; cur = null; down.clear(); render(); };
+document.getElementById('export').onclick = () => {
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), quietMs: QUIET_MS, attempts, events, lag: typeof lag === "undefined" ? [] : lag }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `keylog-${labelEl.value || 'run'}-${Date.now()}.json`;
+  a.click();
+};
+render();
+
+// ---------------- typing lag test ----------------
+const BUNCH_MS = 3;              // arrivals closer than this count as bunched
+document.getElementById('bunchLbl').textContent = BUNCH_MS;
+let lag = [];                    // {ts, code, handler, frame, label}
+const lagpad = document.getElementById('lagpad');
+let lagRenderPending = false;
+
+lagpad.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey) return;
+  const s = { ts: e.timeStamp, code: e.code, handler: performance.now() - e.timeStamp, frame: null, label: labelEl.value };
+  lag.push(s);
+  requestAnimationFrame(() => {
+    s.frame = performance.now() - s.ts;   // rAF timestamp is the frame start, which can predate the event
+    if (!lagRenderPending) { lagRenderPending = true; setTimeout(() => { lagRenderPending = false; renderLag(); }, 250); }
+  });
+});
+
+function pct(arr, p) { if (!arr.length) return NaN; const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; }
+function f1(x) { return isNaN(x) ? '–' : x.toFixed(1); }
+
+function renderLag() {
+  const n = lag.length;
+  const gaps = lag.slice(1).map((s, i) => s.ts - lag[i].ts);
+  const bunched = gaps.filter(g => g < BUNCH_MS).length;
+  const h = lag.map(s => s.handler), fr = lag.filter(s => s.frame != null).map(s => s.frame);
+  document.querySelector('#lagstats tbody').innerHTML = [
+    ['Key presses', n],
+    ['Bunched (arrived < ' + BUNCH_MS + ' ms after previous)', `<span class="${bunched ? 'bad' : 'ok'}">${bunched} (${n > 1 ? (100 * bunched / gaps.length).toFixed(1) : 0}%)</span>`],
+    ['Handler delay ms: median / p95 / max', `${f1(pct(h, .5))} / ${f1(pct(h, .95))} / ${f1(pct(h, 1))}`],
+    ['Frame delay ms: median / p95 / max', `${f1(pct(fr, .5))} / ${f1(pct(fr, .95))} / ${f1(pct(fr, 1))}`],
+  ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+
+  const bins = [[0, 1], [1, 2], [2, 3], [3, 5], [5, 10], [10, 20], [20, 50], [50, 100], [100, 200], [200, Infinity]];
+  document.querySelector('#laghist tbody').innerHTML = bins.map(([a, b]) => {
+    const c = gaps.filter(g => g >= a && g < b).length;
+    const share = gaps.length ? (100 * c / gaps.length) : 0;
+    const bar = '█'.repeat(Math.round(share / 2));
+    return `<tr><td>${a}–${b === Infinity ? '' : b} ms</td><td class="${b <= BUNCH_MS && c ? 'bad' : ''}">${c}</td><td style="text-align:left">${share.toFixed(1)}% ${bar}</td></tr>`;
+  }).join('');
+
+  // bursts: runs of bunched arrivals, shown with the quiet gap that preceded them
+  const out = [];
+  let i = 1;
+  while (i < n) {
+    if (lag[i].ts - lag[i - 1].ts < BUNCH_MS) {
+      let j = i;
+      while (j + 1 < n && lag[j + 1].ts - lag[j].ts < BUNCH_MS) j++;
+      const run = lag.slice(i - 1, j + 1);
+      const before = i >= 2 ? lag[i - 1].ts - lag[i - 2].ts : NaN;
+      out.push(`<div class="att flag">${run.length} keys within ${f1(run[run.length - 1].ts - run[0].ts)} ms after a ${f1(before)} ms gap: ` +
+        run.map(s => `${short(s.code)}@${f1(s.ts - run[0].ts)}`).join(' ') +
+        ` &nbsp;(handler ${run.map(s => f1(s.handler)).join(', ')} ms)</div>`);
+      i = j + 1;
+    } else i++;
+  }
+  const slow = lag.filter(s => s.handler > 30 || (s.frame != null && s.frame > 50));
+  document.getElementById('lagbursts').innerHTML =
+    `<h2>Bursts (${out.length})</h2>` + (out.slice(-30).reverse().join('') || '<div class="hint">none</div>') +
+    `<h2>Slow on the Mac side (handler > 30 ms or frame > 50 ms): ${slow.length}</h2>` +
+    (slow.slice(-20).reverse().map(s => `<div class="att">${short(s.code)} handler ${f1(s.handler)} ms, frame ${f1(s.frame)} ms</div>`).join('') || '<div class="hint">none</div>');
+  document.getElementById('lagstatus').textContent = `${n} presses [${labelEl.value}]`;
+}
+document.getElementById('lagreset').onclick = () => { lag = []; lagpad.value = ''; renderLag(); };
+renderLag();
+</script>
+</body>
+</html>

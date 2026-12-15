@@ -1,0 +1,183 @@
+
+================ flow2_stock_64k.bin ================
+
+I and O pressed in the SAME scan (both seen down together)
+  t=10 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 8, press)  from 0x08006AE6
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [O]  mods=0x00  bytes=00 00 00 12 00 00 00 00
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 6
+
+I pressed, O pressed one scan later
+  t=10 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=11 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [O]  mods=0x00  bytes=00 00 00 12 00 00 00 00
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+O and I pressed in the same scan, O released first (control: different order on release)
+  t=10 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 8, press)  from 0x08006AE6
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=70 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 6
+
+I held, then J and L pressed in the same scan (something already held)
+  t=10 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=30 ms  matrix rows 2/3 = 0x00100 / 0x00280
+    action_exec(row 3, col 7, press)  from 0x08006B14
+  → send_keyboard [I, J]  mods=0x00  bytes=00 00 0c 0d 00 00 00 00
+    action_exec(row 3, col 9, press)  from 0x08006B14
+  → send_keyboard [I, J, L]  mods=0x00  bytes=00 00 0c 0d 0f 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [J, L]  mods=0x00  bytes=00 00 00 0d 0f 00 00 00
+    action_exec(row 3, col 7, release)  from 0x08006B14
+  → send_keyboard [L]  mods=0x00  bytes=00 00 00 00 0f 00 00 00
+    action_exec(row 3, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 6
+
+W (row 2) and A (row 3) pressed in the same scan (different rows)
+  t=10 ms  matrix rows 2/3 = 0x00004 / 0x00002
+    action_exec(row 2, col 2, press)  from 0x08006B14
+  → send_keyboard [W]  mods=0x00  bytes=00 00 1a 00 00 00 00 00
+    action_exec(row 3, col 1, press)  from 0x08006B14
+  → send_keyboard [W, A]  mods=0x00  bytes=00 00 1a 04 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 2, release)  from 0x08006B14
+  → send_keyboard [A]  mods=0x00  bytes=00 00 00 04 00 00 00 00
+    action_exec(row 3, col 1, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+J and L pressed in the same scan (the earlier j/l test)
+  t=10 ms  matrix rows 2/3 = 0x00000 / 0x00280
+    action_exec(row 3, col 7, press)  from 0x08006B14
+  → send_keyboard [J]  mods=0x00  bytes=00 00 0d 00 00 00 00 00
+    action_exec(row 3, col 7, press)  from 0x08006AE6
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  → send_keyboard [J]  mods=0x00  bytes=00 00 0d 00 00 00 00 00
+    action_exec(row 3, col 9, press)  from 0x08006B14
+  → send_keyboard [J, L]  mods=0x00  bytes=00 00 0d 0f 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 3, col 7, release)  from 0x08006B14
+  → send_keyboard [L]  mods=0x00  bytes=00 00 00 0f 00 00 00 00
+    action_exec(row 3, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 6
+
+================ flow2_patched_r5_l5_d2160.bin ================
+
+I and O pressed in the SAME scan (both seen down together)
+  t=10 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [O]  mods=0x00  bytes=00 00 00 12 00 00 00 00
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+I pressed, O pressed one scan later
+  t=10 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=11 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [O]  mods=0x00  bytes=00 00 00 12 00 00 00 00
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+O and I pressed in the same scan, O released first (control: different order on release)
+  t=10 ms  matrix rows 2/3 = 0x00300 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+    action_exec(row 2, col 9, press)  from 0x08006B14
+  → send_keyboard [I, O]  mods=0x00  bytes=00 00 0c 12 00 00 00 00
+  t=70 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 9, release)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+I held, then J and L pressed in the same scan (something already held)
+  t=10 ms  matrix rows 2/3 = 0x00100 / 0x00000
+    action_exec(row 2, col 8, press)  from 0x08006B14
+  → send_keyboard [I]  mods=0x00  bytes=00 00 0c 00 00 00 00 00
+  t=30 ms  matrix rows 2/3 = 0x00100 / 0x00280
+    action_exec(row 3, col 7, press)  from 0x08006B14
+  → send_keyboard [I, J]  mods=0x00  bytes=00 00 0c 0d 00 00 00 00
+    action_exec(row 3, col 9, press)  from 0x08006B14
+  → send_keyboard [I, J, L]  mods=0x00  bytes=00 00 0c 0d 0f 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 8, release)  from 0x08006B14
+  → send_keyboard [J, L]  mods=0x00  bytes=00 00 00 0d 0f 00 00 00
+    action_exec(row 3, col 7, release)  from 0x08006B14
+  → send_keyboard [L]  mods=0x00  bytes=00 00 00 00 0f 00 00 00
+    action_exec(row 3, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 6
+
+W (row 2) and A (row 3) pressed in the same scan (different rows)
+  t=10 ms  matrix rows 2/3 = 0x00004 / 0x00002
+    action_exec(row 2, col 2, press)  from 0x08006B14
+  → send_keyboard [W]  mods=0x00  bytes=00 00 1a 00 00 00 00 00
+    action_exec(row 3, col 1, press)  from 0x08006B14
+  → send_keyboard [W, A]  mods=0x00  bytes=00 00 1a 04 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 2, col 2, release)  from 0x08006B14
+  → send_keyboard [A]  mods=0x00  bytes=00 00 00 04 00 00 00 00
+    action_exec(row 3, col 1, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4
+
+J and L pressed in the same scan (the earlier j/l test)
+  t=10 ms  matrix rows 2/3 = 0x00000 / 0x00280
+    action_exec(row 3, col 7, press)  from 0x08006B14
+  → send_keyboard [J]  mods=0x00  bytes=00 00 0d 00 00 00 00 00
+    action_exec(row 3, col 9, press)  from 0x08006B14
+  → send_keyboard [J, L]  mods=0x00  bytes=00 00 0d 0f 00 00 00 00
+  t=80 ms  matrix rows 2/3 = 0x00000 / 0x00000
+    action_exec(row 3, col 7, release)  from 0x08006B14
+  → send_keyboard [L]  mods=0x00  bytes=00 00 00 0f 00 00 00 00
+    action_exec(row 3, col 9, release)  from 0x08006B14
+  → send_keyboard []  mods=0x00  bytes=00 00 00 00 00 00 00 00
+  reports sent: 4

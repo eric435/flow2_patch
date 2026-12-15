@@ -1,0 +1,56 @@
+memory audit: flow2_patched_r5_l5_d2160.bin
+
+  seed 1: 10000 scans (5 s), random keys + single-scan glitches, Esc+LShift held scans 2000-6400, reboot at scan 7000
+    COOKED         R by patch: 60000
+    COOKED         W by patch: 60000
+    RAW            R by patch: 78000
+    allocator ptr  R by patch: 10000
+    flash          R by patch: 110005
+    stack          R by patch: 2017651
+    stack          W by patch: 190507
+    state          R by patch: 2068797
+    state          W by patch: 141198
+    accesses by PC: {'patch': 4736158}; stack used 48 bytes; hatch reset_keyboard() calls at ms [3000]
+    violations: 0
+
+  seed 2: 10000 scans (5 s), random keys + single-scan glitches, Esc+LShift held scans 2000-6400, reboot at scan 7000
+    COOKED         R by patch: 60000
+    COOKED         W by patch: 60000
+    RAW            R by patch: 74921
+    allocator ptr  R by patch: 10000
+    flash          R by patch: 110005
+    stack          R by patch: 2017586
+    stack          W by patch: 190519
+    state          R by patch: 2069353
+    state          W by patch: 141101
+    accesses by PC: {'patch': 4733485}; stack used 48 bytes; hatch reset_keyboard() calls at ms [3000]
+    violations: 0
+
+  seed 3: 10000 scans (5 s), random keys + single-scan glitches, Esc+LShift held scans 2000-6400, reboot at scan 7000
+    COOKED         R by patch: 60000
+    COOKED         W by patch: 60000
+    RAW            R by patch: 76107
+    allocator ptr  R by patch: 10000
+    flash          R by patch: 110005
+    stack          R by patch: 2017634
+    stack          W by patch: 190506
+    state          R by patch: 2069610
+    state          W by patch: 140838
+    accesses by PC: {'patch': 4734700}; stack used 48 bytes; hatch reset_keyboard() calls at ms [3000]
+    violations: 0
+
+  heap pointer at 0x20006F80 (past the state): 2000 scans
+    allocator ptr  R by patch: 2000
+    flash          R by other: 2925
+    flash          R by patch: 6000
+    stack          R by other: 16000
+    stack          R by patch: 18000
+    stack          W by other: 16000
+    stack          W by patch: 24000
+    stock 0x20002553 R by other: 1846
+    stock 0x20002553 W by other: 215
+    stock 0x20002554 R by other: 771
+    stock 0x20002554 W by other: 154
+    state accesses: 0 (must be 0); violations: 0
+
+  RESULT: PASS: every access inside the allowed regions

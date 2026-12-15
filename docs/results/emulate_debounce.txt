@@ -1,0 +1,78 @@
+
+clean tap (no bounce)
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[5.0]  PASS
+
+press bounce 1.5 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[7.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[2.5] release lat=[5.0]  PASS
+
+release bounce 2 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[4.5]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[4.5]  PASS
+
+very short tap (3 ms)
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=0  press lat=[] release lat=[]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[7.0]  PASS
+
+held key drops out for 3 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[5.0]  PASS
+
+held key drops out for 6 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=2  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=2  press lat=[0.5] release lat=[5.0]  PASS
+
+held key drops out for 10 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=2  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=2  press lat=[0.5] release lat=[5.0]  PASS
+
+fast roll: 5 keys, a new transition every 3 ms
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=5  press lat=[17.0, 14.0, 11.0, 8.0, 5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=5  press lat=[0.5, 0.5, 0.5, 0.5, 0.5] release lat=[5.0]  PASS
+
+same key tapped twice, 15 ms apart (real double tap)
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=2  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=2  press lat=[0.5] release lat=[5.0]  PASS
+
+hatch: Esc+LShift held 2.5 s   [expect: reset]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=2  press lat=[5.0, 5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=2  press lat=[0.5, 0.5] release lat=[5.0]  resets at ms=[2010]  PASS
+
+hatch negative: Esc alone held 3 s   [expect: no reset]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[5.0]  PASS
+
+hatch negative: Esc+LShift held 1.5 s   [expect: no reset]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=2  press lat=[5.0, 5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=2  press lat=[0.5, 0.5] release lat=[5.0]  PASS
+
+heap grew past 0x20006E00 -> must fall back to stock   [expect: stock timing (5 ms)]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[5.0] release lat=[5.0]  PASS
+
+single-scan glitch: contact 0.3 ms, seen by one scan   [expect: stage 2b: no press]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=0  press lat=[] release lat=[]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=0  press lat=[] release lat=[]  PASS
+
+single-scan glitch: contact 0.45 ms (just under one scan)   [expect: stage 2b: no press]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=0  press lat=[] release lat=[]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=0  press lat=[] release lat=[]  PASS
+
+repeated single-scan glitches: 20, one every 1 ms   [expect: stage 2b: no press]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=0  press lat=[] release lat=[]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=0  press lat=[] release lat=[]  PASS
+
+phantom neighbour: (2,3) held, (2,4) reads down for one scan   [expect: stage 2b: 1 press]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[5.0]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[5.0]  PASS
+
+single-scan glitch inside the release window (release at 60, glitch at 63)   [expect: 1 press, release later]
+  flow2_stock_64k.bin                          entry=0x80071d8 presses=1  press lat=[5.0] release lat=[4.7]
+  flow2_patched_r5_l5_d2160.bin                entry=0x800f300 presses=1  press lat=[0.5] release lat=[4.7]  PASS
+
+column-release delay: 0x0800702A -> 0x08006FFE -> ... -> delay_cycles(0x0800A464), DWT->CYCCNT simulated (+7 per read)
+  flow2_stock_64k.bin                          r0=144   waited=147 cycles (2.0 us at 72 MHz) returned=True sp_balanced=True stray_reads=[]
+  flow2_patched_r5_l5_d2160.bin                r0=2160  waited=2163 cycles (30.0 us at 72 MHz) returned=True sp_balanced=True stray_reads=[]  PASS
+
+all checks on the patched image(s) passed
